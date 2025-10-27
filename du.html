@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'DU Result App',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: ResultPage(),
+    );
+  }
+}
+
+class ResultPage extends StatefulWidget {
+  @override
+  _ResultPageState createState() => _ResultPageState();
+}
+
+class _ResultPageState extends State<ResultPage> {
+  String _result = 'Enter your roll number';
+
+  Future<void> _fetchResult(String rollNo) async {
+    final response = await http.get(Uri.parse('https://exam.du.ac.bd/api/result/$rollNo'));
+
+    if (response.statusCode == 200) {
+      setState(() {
+        _result = json.decode(response.body)['result'];
+      });
+    } else {
+      setState(() {
+        _result = 'Failed to fetch result';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('DU Result'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              decoration: InputDecoration(labelText: 'Enter Roll Number'),
+              onChanged: (value) {
+                _fetchResult(value);
+              },
+            ),
+            SizedBox(height: 20),
+            Text(_result),
+          ],
+        ),
+      ),
+    );
+  }
+}
